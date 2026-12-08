@@ -1,6 +1,6 @@
 import type { AuthResponse, ErrorCode, ErrorResponse } from './types';
 /** Origin of the API (no /api/v1 suffix). Contract: openapi.yaml `servers[0]`. */
-export const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000').replace(/\/$/, '').replace(/\/api\/v1$/, '');
+export const API_ORIGIN = ( 'https://darview-backend-fixed.vercel.app').replace(/\/$/, '').replace(/\/api\/v1$/, '');
 export const API_BASE = `${API_ORIGIN}/api/v1`;
 
 export class ApiError extends Error {
