@@ -1,0 +1,10 @@
+node_modules
+.next
+.env.local
+tools/mock-api/assets/*.jpg
+!tools/mock-api/assets/pano_*.jpg
+next-env.d.ts
+*.tsbuildinfo
+out
+.env.production
+Dockerfile

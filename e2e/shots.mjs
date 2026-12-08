@@ -1,0 +1,10 @@
+import { launch, login, WEB } from './helpers.mjs';
+const out = process.env.OUT || '/downloads/shots';
+const { browser, ctx } = await launch(); const page = await ctx.newPage();
+const errs = []; page.on('pageerror', (e) => errs.push('pageerror ' + e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/tile|cartocdn|openstreetmap|ERR_|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+await page.goto(WEB); await page.waitForSelector('[data-testid=property-card]'); await page.waitForTimeout(1200); await page.screenshot({ path: `${out}/01-home.png` });
+await page.goto(WEB + '/properties'); await page.waitForSelector('[data-testid=property-card]'); await page.waitForTimeout(800); await page.screenshot({ path: `${out}/02-search.png` });
+await page.click('[data-testid=property-card] a'); await page.waitForSelector('h1'); await page.waitForTimeout(1000); await page.screenshot({ path: `${out}/03-detail.png` });
+await page.click('[data-testid=start-tour]'); await page.waitForSelector('[data-testid=pano-viewer][data-state=ready]', { timeout: 20000 }); await page.waitForTimeout(1500);
+await page.locator('[data-testid=tour-player]').scrollIntoViewIfNeeded(); await page.screenshot({ path: `${out}/04-tour-inline.png` });
+console.log('errors:', errs.length ? errs : 'none'); await browser.close();
