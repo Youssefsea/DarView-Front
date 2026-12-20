@@ -1,8 +1,21 @@
 import type { AuthResponse, ErrorCode, ErrorResponse } from './types';
-/** Origin of the API (no /api/v1 suffix). Contract: openapi.yaml `servers[0]`.
- *  Override per environment with NEXT_PUBLIC_API_ORIGIN (e.g. http://localhost:4000
- *  for local development); production default is the deployed backend. */
-export const API_ORIGIN = (process.env.NEXT_PUBLIC_API_ORIGIN || 'https://darview-backend-fixed.vercel.app').replace(/\/$/, '').replace(/\/api\/v1$/, '');
+/**
+ * In production the browser must call the API through this frontend's own
+ * origin. next.config.mjs rewrites /api/* and /uploads/* to the backend.
+ * Calling the backend's separate vercel.app origin directly makes the
+ * refresh cookie third-party, and browsers may drop it on page reload even
+ * when it is SameSite=None; Secure.
+ *
+ * Local development can still point straight at a local backend with
+ * NEXT_PUBLIC_API_ORIGIN=http://localhost:4000.
+ */
+const configuredApiOrigin = (process.env.NEXT_PUBLIC_API_ORIGIN || '')
+  .replace(/\/$/, '')
+  .replace(/\/api\/v1$/, '');
+export const API_ORIGIN =
+  process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_DEMO !== '1'
+    ? ''
+    : configuredApiOrigin || 'http://localhost:4000';
 export const API_BASE = `${API_ORIGIN}/api/v1`;
 
 export class ApiError extends Error {
@@ -98,7 +111,8 @@ export function refreshSession(): Promise<boolean> {
 }
 const lang = () => (typeof document !== 'undefined' && /dv_locale=ar/.test(document.cookie) ? 'ar' : typeof document !== 'undefined' ? 'en' : 'ar');
 
-/** The API returns uploaded files as origin-relative paths (/uploads/x.png). When the web app and the API run on different origins they must be absolutised, or every photo and panorama 404s on the web origin. */
+/** Uploaded files are returned as /uploads/x.png. In production the frontend
+ * rewrites that path to the backend, so it stays on the frontend origin. */
 export function resolveMedia<T>(v: T): T {
   if (typeof v === 'string') return (v.startsWith('/uploads/') ? API_ORIGIN + v : v) as T;
   if (Array.isArray(v)) return v.map(resolveMedia) as T;
@@ -108,7 +122,10 @@ export function resolveMedia<T>(v: T): T {
 
 export interface ReqInit { method?: string; body?: unknown; query?: object; form?: FormData; signal?: AbortSignal; noRefresh?: boolean }
 export async function request<T>(path: string, init: ReqInit = {}): Promise<T> {
-  const url = new URL(API_BASE + path);
+  const url = new URL(
+    API_BASE + path,
+    typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000',
+  );
   for (const [k, v] of Object.entries(init.query ?? {})) if (v !== undefined && v !== '' && v !== null) url.searchParams.set(k, String(v));
   const send = () => {
     const headers: Record<string, string> = { 'accept-language': lang() };
