@@ -1,0 +1,43 @@
+{
+  "name": "darview-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "mock-api": "node tools/mock-api/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "bash e2e/run.sh e2e/flow.mjs",
+    "screenshots": "bash e2e/run.sh e2e/shots.mjs",
+    "build:demo": "bash scripts/build-demo.sh",
+    "serve:demo": "npx serve out -l 3100"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.0.0",
+    "@tanstack/react-query": "^5.59.0",
+    "clsx": "^2.1.1",
+    "leaflet": "^1.9.4",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.170.0",
+    "zustand": "^5.0.0",
+    "buffer": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.12",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.170.0",
+    "autoprefixer": "^10.4.20",
+    "playwright-core": "^1.65.1",
+    "postcss": "^8.4.47",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
